@@ -1,0 +1,454 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    /* Concentric Corner Geometry Ladder (R_outer = R_inner + padding) */
+    --ha-radius-shell: 20px;
+    --ha-radius-panel: 16px;
+    --ha-radius-card: 12px;
+    --ha-radius-control: 8px;
+    --ha-radius-pill: 9999px;
+
+    /* Stepped Obsidian Luminance Elevation Scale */
+    --ha-well: #06090f;
+    --ha-canvas: #090c12;
+    --ha-chrome: #0b0f17;
+    --ha-surface: #0f141e;
+    --ha-elevated: #151c2a;
+    --ha-elevated-hover: #1b2436;
+
+    /* Hairline Borders & Overhead Speculars */
+    --ha-border: #1f293b;
+    --ha-border-strong: #303f58;
+    --ha-specular: rgba(255, 255, 255, 0.075);
+
+    /* Semantic Signal Palette */
+    --ha-amber: #f59e0b;
+    --ha-pass: #10b981;
+    --ha-fail: #f43f5e;
+    --ha-cyan: #22d3ee;
+    --ha-skip: #64748b;
+
+    /* Physics-Tuned Motion Tokens */
+    --ha-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ha-duration-fast: 150ms;
+    --ha-duration-base: 220ms;
+    --ha-duration-slow: 420ms;
+
+    color-scheme: dark;
+    font-family:
+      'Inter',
+      -apple-system,
+      BlinkMacSystemFont,
+      'Segoe UI',
+      Roboto,
+      'Helvetica Neue',
+      sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--ha-canvas);
+    color: #f1f5f9;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  code,
+  pre,
+  kbd,
+  samp,
+  .font-mono {
+    font-family:
+      'JetBrains Mono',
+      'Cascadia Code',
+      'Fira Code',
+      ui-monospace,
+      SFMono-Regular,
+      Menlo,
+      Monaco,
+      Consolas,
+      monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================================================
+   Concentric Cornering Utilities + Progressive Squircle Smoothing
+   ============================================================================ */
+.ha-radius-shell {
+  border-radius: var(--ha-radius-shell);
+}
+
+.ha-radius-panel {
+  border-radius: var(--ha-radius-panel);
+}
+
+.ha-radius-card {
+  border-radius: var(--ha-radius-card);
+}
+
+.ha-radius-control {
+  border-radius: var(--ha-radius-control);
+}
+
+.ha-radius-pill {
+  border-radius: var(--ha-radius-pill);
+}
+
+@supports (corner-shape: squircle) {
+  .ha-radius-shell,
+  .ha-radius-panel,
+  .ha-radius-card,
+  .ha-radius-control,
+  .ha-surface-panel,
+  .ha-surface-card,
+  .ha-well,
+  .ha-btn-forge {
+    corner-shape: squircle;
+  }
+}
+
+/* ============================================================================
+   Physically Motivated Dark-Mode Surfaces, Specular Rims & Recessed Wells
+   ============================================================================ */
+.ha-specular-top {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.075);
+}
+
+.ha-surface-panel {
+  border-radius: var(--ha-radius-panel);
+  border: 1px solid rgba(48, 63, 88, 0.62);
+  background: linear-gradient(
+    180deg,
+    rgba(21, 28, 42, 0.92) 0%,
+    rgba(15, 20, 30, 0.97) 26%,
+    rgba(13, 18, 28, 0.99) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 1px 2px rgba(0, 0, 0, 0.48),
+    0 12px 30px -14px rgba(0, 0, 0, 0.72);
+}
+
+.ha-surface-card {
+  border-radius: var(--ha-radius-card);
+  border: 1px solid rgba(44, 58, 82, 0.65);
+  background: linear-gradient(
+    180deg,
+    rgba(23, 31, 46, 0.88) 0%,
+    rgba(16, 22, 34, 0.96) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.065),
+    0 1px 2px rgba(0, 0, 0, 0.4),
+    0 6px 16px -8px rgba(0, 0, 0, 0.58);
+  transition:
+    transform var(--ha-duration-base) var(--ha-ease-out),
+    border-color var(--ha-duration-fast) var(--ha-ease-out),
+    box-shadow var(--ha-duration-base) var(--ha-ease-out),
+    background-color var(--ha-duration-fast) var(--ha-ease-out);
+}
+
+.ha-surface-card-interactive:hover {
+  transform: translateY(-1px);
+  border-color: rgba(71, 93, 128, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 4px 12px -2px rgba(0, 0, 0, 0.55),
+    0 12px 24px -12px rgba(0, 0, 0, 0.7);
+}
+
+.ha-surface-card-interactive:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.ha-well {
+  border-radius: var(--ha-radius-control);
+  border: 1px solid rgba(31, 41, 59, 0.95);
+  background-color: var(--ha-well);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(0, 0, 0, 0.65),
+    0 1px 0 rgba(255, 255, 255, 0.035);
+}
+
+.ha-input {
+  border-radius: var(--ha-radius-control);
+  border: 1px solid rgba(36, 49, 71, 0.95);
+  background-color: var(--ha-well);
+  box-shadow:
+    inset 0 1.5px 4px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.03);
+  transition:
+    border-color var(--ha-duration-fast) var(--ha-ease-out),
+    box-shadow var(--ha-duration-fast) var(--ha-ease-out),
+    background-color var(--ha-duration-fast) var(--ha-ease-out);
+}
+
+.ha-input:hover {
+  border-color: rgba(58, 77, 108, 0.95);
+}
+
+.ha-input:focus {
+  border-color: rgba(245, 158, 11, 0.75);
+  box-shadow:
+    inset 0 1.5px 4px rgba(0, 0, 0, 0.55),
+    0 0 0 3px rgba(245, 158, 11, 0.16);
+  outline: none;
+}
+
+.ha-input-cyan:focus {
+  border-color: rgba(34, 211, 238, 0.75);
+  box-shadow:
+    inset 0 1.5px 4px rgba(0, 0, 0, 0.55),
+    0 0 0 3px rgba(34, 211, 238, 0.16);
+  outline: none;
+}
+
+.ha-segmented-track {
+  border-radius: var(--ha-radius-card);
+  padding: 3px;
+  border: 1px solid rgba(31, 41, 59, 0.95);
+  background-color: rgba(6, 9, 15, 0.88);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.55),
+    0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+/* Forged-Amber Primary CTA with Diagonal Specular Sheen */
+.ha-btn-forge {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--ha-radius-control);
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 52%, #d97706 100%);
+  color: #090c12;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 1px 2px rgba(0, 0, 0, 0.55),
+    0 8px 20px -6px rgba(245, 158, 11, 0.48);
+  transition:
+    transform var(--ha-duration-fast) var(--ha-ease-out),
+    filter var(--ha-duration-fast) var(--ha-ease-out),
+    box-shadow var(--ha-duration-base) var(--ha-ease-out);
+}
+
+.ha-btn-forge::after {
+  content: '';
+  position: absolute;
+  inset: -40% auto -40% -65%;
+  width: 48%;
+  transform: skewX(-24deg) translateX(0);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.42) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition:
+    transform 520ms var(--ha-ease-out),
+    opacity 200ms ease;
+}
+
+.ha-btn-forge:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 12px rgba(0, 0, 0, 0.5),
+    0 12px 26px -6px rgba(245, 158, 11, 0.58);
+}
+
+.ha-btn-forge:hover:not(:disabled)::after {
+  opacity: 1;
+  transform: skewX(-24deg) translateX(460%);
+}
+
+.ha-btn-forge:active:not(:disabled) {
+  transform: translateY(0) scale(0.985);
+  filter: brightness(0.98);
+}
+
+/* Semantic Radial Status Glows */
+.ha-glow-emerald {
+  box-shadow:
+    inset 0 1px 0 rgba(110, 231, 183, 0.2),
+    0 0 26px -8px rgba(16, 185, 129, 0.36);
+}
+
+.ha-glow-rose {
+  box-shadow:
+    inset 0 1px 0 rgba(253, 164, 175, 0.2),
+    0 0 26px -8px rgba(244, 63, 94, 0.38);
+}
+
+.ha-glow-amber {
+  box-shadow:
+    inset 0 1px 0 rgba(253, 230, 138, 0.22),
+    0 0 26px -8px rgba(245, 158, 11, 0.38);
+}
+
+.ha-glow-cyan {
+  box-shadow:
+    inset 0 1px 0 rgba(165, 243, 252, 0.2),
+    0 0 26px -8px rgba(34, 211, 238, 0.34);
+}
+
+/* Subtle Precision Canvas Grid (Zero Noise Overload) */
+.ha-canvas-grid {
+  background-color: var(--ha-canvas);
+  background-image:
+    radial-gradient(
+      900px 420px at 50% -80px,
+      rgba(245, 158, 11, 0.055),
+      transparent 70%
+    ),
+    radial-gradient(
+      700px 360px at 88% 8%,
+      rgba(34, 211, 238, 0.045),
+      transparent 65%
+    ),
+    linear-gradient(to right, rgba(31, 41, 59, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(31, 41, 59, 0.22) 1px, transparent 1px);
+  background-size:
+    100% 100%,
+    100% 100%,
+    32px 32px,
+    32px 32px;
+  background-attachment: fixed;
+}
+
+/* Subtle Industrial Oscilloscope Grid for the Waterfall Track */
+.waterfall-grid {
+  background-image: linear-gradient(
+    to right,
+    rgba(36, 49, 71, 0.5) 1px,
+    transparent 1px
+  );
+  background-size: 12.5% 100%;
+}
+
+/* Precision Dark Scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #26354d #070a10;
+}
+
+*::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #070a10;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #26354d;
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #3a4f70;
+}
+
+/* Subtle Range Slider Styling */
+input[type='range'].ha-range {
+  accent-color: #f59e0b;
+}
+
+/* ============================================================================
+   Physics-Tuned Keyframes & Live Status Rings
+   ============================================================================ */
+@keyframes pulse-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes ha-pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+@keyframes ha-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-live-dot {
+  animation: pulse-live 1.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.ha-pulse-ring {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ha-pulse-ring::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: ha-pulse-ring 1.9s var(--ha-ease-out) infinite;
+  pointer-events: none;
+}
+
+.ha-fade-up {
+  animation: ha-fade-up 260ms var(--ha-ease-out) both;
+}
+
+/* ============================================================================
+   Strict prefers-reduced-motion Accessibility Safeguard
+   ============================================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ha-surface-card-interactive:hover,
+  .ha-surface-card-interactive:active,
+  .ha-btn-forge:hover:not(:disabled),
+  .ha-btn-forge:active:not(:disabled) {
+    transform: none !important;
+  }
+
+  .ha-btn-forge::after,
+  .ha-pulse-ring::after {
+    display: none !important;
+  }
+}

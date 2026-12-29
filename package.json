@@ -1,0 +1,32 @@
+{
+  "name": "hookanvil",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Local-first deterministic webhook chaos engine, cryptographic security verifier, and visual causality flight recorder",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "workspaces": [
+    "packages/shared",
+    "packages/engine",
+    "packages/web"
+  ],
+  "scripts": {
+    "build": "npm run build --workspace=@hookanvil/shared && npm run build --workspace=@hookanvil/engine && npm run build --workspace=@hookanvil/web",
+    "build:shared": "npm run build --workspace=@hookanvil/shared",
+    "build:engine": "npm run build --workspace=@hookanvil/engine",
+    "build:web": "npm run build --workspace=@hookanvil/web",
+    "typecheck": "npm run typecheck --workspace=@hookanvil/shared && npm run typecheck --workspace=@hookanvil/engine && npm run typecheck --workspace=@hookanvil/web",
+    "test": "npm run test --workspace=@hookanvil/engine && npm run test --workspace=@hookanvil/web",
+    "test:engine": "npm run test --workspace=@hookanvil/engine",
+    "test:web": "npm run test --workspace=@hookanvil/web",
+    "dev:engine": "npm run dev --workspace=@hookanvil/engine",
+    "dev:web": "npm run dev --workspace=@hookanvil/web",
+    "serve": "node packages/engine/dist/cli.js serve",
+    "bench": "node packages/engine/dist/cli.js bench --suite all --fail-on-miss"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.2"
+  }
+}

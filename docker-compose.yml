@@ -1,0 +1,42 @@
+services:
+  hookanvil:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: hookanvil:local
+    container_name: hookanvil
+    ports:
+      # Strictly loopback-only host binding (SEC-01)
+      - "127.0.0.1:4040:4040"
+    environment:
+      NODE_ENV: production
+      HOOKANVIL_HOST: "0.0.0.0"
+      HOOKANVIL_PORT: "4040"
+      HOOKANVIL_DB_PATH: /data/hookanvil.db
+      # Set HOOKANVIL_ALLOW_REMOTE=1 explicitly only if testing staging/remote webhooks
+      HOOKANVIL_ALLOW_REMOTE: "0"
+    volumes:
+      - hookanvil_data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:' + (process.env.HOOKANVIL_PORT || '4040') + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  hookanvil_data:

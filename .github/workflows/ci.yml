@@ -1,0 +1,87 @@
+name: Hookanvil CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck-build-test:
+    name: Typecheck, Build & Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Production dependency security audit
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Typecheck all workspaces
+        run: npm run typecheck
+
+      - name: Build all workspaces (shared -> engine -> web)
+        run: npm run build
+
+      - name: Run engine unit & integration tests
+        run: npm run test:engine
+
+      - name: Run web tests
+        run: npm run test:web
+
+      - name: Run Fault-Detection Accuracy Matrix CI Gate (100% TP / 0% FP)
+        run: node packages/engine/dist/cli.js bench --suite accuracy --fail-on-miss
+
+      - name: Verify headless CLI hardened pass & vulnerable fail exit codes
+        run: |
+          node packages/engine/dist/cli.js run --target sandbox:hardened --no-persist --junit /tmp/hookanvil-hardened.xml
+          set +e
+          node packages/engine/dist/cli.js run --target sandbox:vulnerable --no-persist --junit /tmp/hookanvil-vulnerable.xml
+          VULN_EXIT=$?
+          set -e
+          if [ "$VULN_EXIT" -ne 1 ]; then
+            echo "Expected vulnerable sandbox exit code 1, got $VULN_EXIT"
+            exit 1
+          fi
+
+  docker-smoke:
+    name: Docker Build & Smoke Test
+    runs-on: ubuntu-latest
+    needs: [typecheck-build-test]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build production multi-stage image
+        run: docker build -t hookanvil:ci .
+
+      - name: Start container and verify /api/health & hardened sandbox campaign
+        run: |
+          docker run -d --name hookanvil-ci-smoke \
+            -p 127.0.0.1:4040:4040 \
+            --read-only --tmpfs /tmp \
+            --cap-drop=ALL --security-opt=no-new-privileges:true \
+            hookanvil:ci
+          trap 'docker rm -f hookanvil-ci-smoke >/dev/null 2>&1 || true' EXIT
+
+          for i in $(seq 1 20); do
+            if curl -sf http://127.0.0.1:4040/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
+
+          curl -sf http://127.0.0.1:4040/api/health | grep -q '"status":"ok"'
+          curl -sf http://127.0.0.1:4040/api/providers | grep -q '"standard-webhooks"'
+          docker exec hookanvil-ci-smoke node packages/engine/dist/cli.js run --target sandbox:hardened --no-persist

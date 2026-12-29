@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+**/node_modules
+**/dist
+data
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+coverage
+*.log
+.DS_Store
+Thumbs.db

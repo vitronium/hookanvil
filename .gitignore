@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Local SQLite database & WAL artifacts
+data/
+*.db
+*.db-wal
+*.db-shm
+
+# Test & benchmark reports
+coverage/
+junit*.xml
+bench-results*.json
+
+# Environment & OS files
+.env
+.env.local
+.DS_Store
+Thumbs.db
+*.log
