@@ -17,7 +17,7 @@
     "build:shared": "npm run build --workspace=@hookanvil/shared",
     "build:engine": "npm run build --workspace=@hookanvil/engine",
     "build:web": "npm run build --workspace=@hookanvil/web",
-    "typecheck": "npm run typecheck --workspace=@hookanvil/shared && npm run typecheck --workspace=@hookanvil/engine && npm run typecheck --workspace=@hookanvil/web",
+    "typecheck": "npm run build:shared && npm run typecheck --workspace=@hookanvil/shared && npm run typecheck --workspace=@hookanvil/engine && npm run typecheck --workspace=@hookanvil/web",
     "test": "npm run test --workspace=@hookanvil/engine && npm run test --workspace=@hookanvil/web",
     "test:engine": "npm run test --workspace=@hookanvil/engine",
     "test:web": "npm run test --workspace=@hookanvil/web",
